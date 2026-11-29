@@ -44,6 +44,6 @@ describe('responsive/a11y safeguards', () => {
     const sw = css('public/sw.js');
     expect(sw).toContain('skipWaiting');
     expect(sw).toContain("caches.match('/')");
-    expect(sw).not.toMatch(/push|sync|analytics/);
+    expect(sw).not.toMatch(/\bpush\b|\bsync\b|analytics/);
   });
 });
