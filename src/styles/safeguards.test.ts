@@ -5,10 +5,7 @@ import { join } from 'node:path';
 const root = process.cwd();
 const css = (p: string) => readFileSync(join(root, p), 'utf8');
 const all = () =>
-  css('src/styles/tokens.css') +
-  css('src/styles/globals.css') +
-  css('src/components/AppShell.css') +
-  css('src/components/PeriodPicker.css');
+  css('src/styles/tokens.css') + css('src/styles/globals.css') + css('src/theme.ts');
 
 describe('responsive/a11y safeguards', () => {
   test('palette matches artboards; no horizontal-overflow risks', () => {
@@ -21,7 +18,7 @@ describe('responsive/a11y safeguards', () => {
     expect(s).toContain('env(safe-area-inset-bottom)'); // nav/sheet clearance
   });
   test('touch targets, focus, reduced motion', () => {
-    const s = all();
+    const s = css('src/styles/tokens.css') + css('src/styles/globals.css');
     expect(s).toContain('--mass-touch-target: 44px');
     expect(s).toContain(':focus-visible');
     expect(s).toContain('prefers-reduced-motion');

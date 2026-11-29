@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { ActionIcon, Alert, MantineProvider } from '@mantine/core';
 import AppShell from './components/AppShell';
 import BottomNav from './components/BottomNav';
 import WeightEntrySheet from './components/WeightEntrySheet';
@@ -8,10 +9,18 @@ import History from './screens/History';
 import Settings from './screens/Settings';
 import { useWeightStore, type Screen } from './hooks/useWeightStore';
 import { useSync } from './hooks/useSync';
+import { cssVariablesResolver, theme } from './theme';
 import type { WeightRecord } from './domain/weight';
-import './components/PeriodPicker.css';
 
 export default function App() {
+  return (
+    <MantineProvider theme={theme} forceColorScheme="dark" cssVariablesResolver={cssVariablesResolver}>
+      <AppBody />
+    </MantineProvider>
+  );
+}
+
+function AppBody() {
   const store = useWeightStore();
   const sync = useSync(store);
   const [screen, setScreen] = useState<Screen>('overview');
@@ -43,9 +52,9 @@ export default function App() {
           }}
         />
         {store.blocked ? (
-          <div className="notice" role="alert">
+          <Alert color="red" variant="light" role="alert" mt="sm">
             Browser storage is blocked — entries will not persist, but the app keeps working.
-          </div>
+          </Alert>
         ) : null}
       </AppShell>
     );
@@ -57,29 +66,35 @@ export default function App() {
   return (
     <AppShell
       brandAction={
-        <button
+        <ActionIcon
           type="button"
-          className="icon-btn"
+          variant="default"
+          size={44}
           aria-label="Open settings"
           onClick={() => setScreen('settings')}
         >
           ⚙
-        </button>
+        </ActionIcon>
       }
       nav={<BottomNav screen={screen === 'settings' ? 'overview' : screen} onNavigate={setScreen} onAdd={openAdd} />}
     >
       {store.notice ? (
-        <div className="notice" role="status">
-          {store.notice}{' '}
-          <button type="button" className="btn" onClick={() => store.setNotice(null)}>
-            Dismiss
-          </button>
-        </div>
+        <Alert
+          color="gray"
+          variant="light"
+          role="status"
+          withCloseButton
+          closeButtonLabel="Dismiss"
+          onClose={() => store.setNotice(null)}
+          mb="xs"
+        >
+          {store.notice}
+        </Alert>
       ) : null}
       {store.blocked ? (
-        <div className="notice" role="alert">
+        <Alert color="red" variant="light" role="alert" mb="xs">
           Browser storage is blocked — changes will not persist. Nothing was deleted.
-        </div>
+        </Alert>
       ) : null}
       {screen === 'overview' ? (
         <Overview

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Alert, Button, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import { displayToGrams, todayLocal, type WeightUnit } from '../domain/weight';
 
 export default function Onboarding({
@@ -30,41 +31,57 @@ export default function Onboarding({
 
   return (
     <div>
-      <p style={{ color: 'var(--mass-muted)', fontSize: 12, letterSpacing: '0.12em' }}>WELCOME</p>
-      <h1 style={{ fontSize: 40 }}>Start tracking</h1>
-      <p style={{ color: 'var(--mass-muted)' }}>Private by design — entries stay in this browser unless you sign in.</p>
-      <div className="field">
-        <label id="unit-label">Units</label>
-        <div className="unit-toggle" role="group" aria-labelledby="unit-label">
-          {(['kg', 'lb'] as WeightUnit[]).map((u) => (
-            <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}>
-              {u === 'kg' ? 'Kilograms (kg)' : 'Pounds (lb)'}
-            </button>
-          ))}
+      <Text size="xs" c="dimmed" tt="uppercase" style={{ letterSpacing: '0.12em' }}>
+        Welcome
+      </Text>
+      <Title order={1} mt={4}>
+        Start tracking
+      </Title>
+      <Text c="dimmed" size="sm">
+        Private by design — entries stay in this browser unless you sign in.
+      </Text>
+
+      <Stack gap="sm" mt="md">
+        <div>
+          <Text size="sm" c="dimmed" mb={6}>
+            Units
+          </Text>
+          <Group grow role="group" aria-label="Units">
+            {(['kg', 'lb'] as WeightUnit[]).map((u) => (
+              <Button
+                key={u}
+                type="button"
+                h={44}
+                variant={unit === u ? 'filled' : 'default'}
+                aria-pressed={unit === u}
+                onClick={() => setUnit(u)}
+              >
+                {u === 'kg' ? 'Kilograms (kg)' : 'Pounds (lb)'}
+              </Button>
+            ))}
+          </Group>
         </div>
-      </div>
-      <div className="field">
-        <label htmlFor="ob-weight">Today&apos;s weight ({unit}) — optional</label>
-        <input
-          id="ob-weight"
+
+        <TextInput
+          label={`Today's weight (${unit}) — optional`}
           type="number"
           inputMode="decimal"
           min={1}
           max={1500}
           step="any"
           value={weight}
-          onChange={(e) => setWeight(e.target.value)}
+          onChange={(e) => setWeight(e.currentTarget.value)}
           placeholder="Leave blank to skip"
         />
-      </div>
-      <div className="error" role="alert">
-        {error}
-      </div>
-      <div className="btn-row">
-        <button type="button" className="btn primary" onClick={start}>
+
+        <Alert color="red" variant="light" role="alert" hidden={!error}>
+          {error}
+        </Alert>
+
+        <Button onClick={start} h={44}>
           Start tracking
-        </button>
-      </div>
+        </Button>
+      </Stack>
     </div>
   );
 }

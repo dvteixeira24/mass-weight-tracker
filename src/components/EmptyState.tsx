@@ -1,11 +1,17 @@
+import { Button, Card, Text, Title } from '@mantine/core';
+
 export default function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <div className="card" style={{ textAlign: 'center', padding: 24 }}>
-      <h2>No measurements yet</h2>
-      <p style={{ color: 'var(--mass-muted)' }}>Tap below to log your first weight.</p>
-      <button type="button" className="btn primary" onClick={onAdd}>
+    <Card withBorder padding="lg" ta="center">
+      <Title order={2} mb={4}>
+        No measurements yet
+      </Title>
+      <Text c="dimmed" size="sm">
+        Tap below to log your first weight.
+      </Text>
+      <Button mt="md" onClick={onAdd}>
         Add entry
-      </button>
-    </div>
+      </Button>
+    </Card>
   );
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Box, Button, Card, Group, SimpleGrid, Text, Title, UnstyledButton } from '@mantine/core';
 import {
   filterByPeriod,
   formatSigned,
@@ -22,6 +23,14 @@ const PERIOD_LABEL: Record<PeriodKey, string> = {
   '1Y': '365 days',
   All: 'all entries',
 };
+
+function Eyebrow({ children }: { children: string }) {
+  return (
+    <Text size="xs" c="dimmed" tt="uppercase" style={{ letterSpacing: '0.12em' }}>
+      {children}
+    </Text>
+  );
+}
 
 export default function Overview({
   records,
@@ -47,16 +56,20 @@ export default function Overview({
   const latest = sorted[sorted.length - 1];
   const prev = sorted[sorted.length - 2];
 
+  const dateLabel = new Date()
+    .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })
+    .toUpperCase();
+
   if (records.length === 0) {
     return (
       <div>
-        <p style={{ color: 'var(--mass-muted)', fontSize: 12, letterSpacing: '0.12em' }}>
-          {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }).toUpperCase()}
-        </p>
-        <h1 style={{ fontSize: 40 }}>Your progress</h1>
-        <div style={{ margin: '16px 0' }}>
+        <Eyebrow>{dateLabel}</Eyebrow>
+        <Title order={1} mt={4}>
+          Your progress
+        </Title>
+        <Box mt="md">
           <EmptyState onAdd={onAdd} />
-        </div>
+        </Box>
       </div>
     );
   }
@@ -66,21 +79,25 @@ export default function Overview({
 
   return (
     <div>
-      <p style={{ color: 'var(--mass-muted)', fontSize: 12, letterSpacing: '0.12em' }}>
-        {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }).toUpperCase()}
-      </p>
-      <h1 style={{ fontSize: 40 }}>Your progress</h1>
-      <div className="card" style={{ marginTop: 12 }}>
-        <div className="stat-caption">Latest weight</div>
-        <div style={{ fontSize: 44, fontFamily: 'var(--mass-editorial-font)' }}>
+      <Eyebrow>{dateLabel}</Eyebrow>
+      <Title order={1} mt={4}>
+        Your progress
+      </Title>
+
+      <Card withBorder padding="sm" mt="sm">
+        <Eyebrow>Latest weight</Eyebrow>
+        <Text fz={44} lh={1.1} style={{ fontFamily: 'var(--mass-editorial-font)' }}>
           {latest ? formatWeight(latest.weightGrams, unit).replace(` ${unit}`, '') : '—'}{' '}
-          <span style={{ fontSize: 18, color: 'var(--mass-accent)' }}>{unit}</span>
-        </div>
-        <div className="stat-sub">
+          <Text span fz={18} c="mass.3">
+            {unit}
+          </Text>
+        </Text>
+        <Text size="xs" c="dimmed">
           {latest ? `Last recorded on ${latest.date}` : 'No entries yet.'}
-        </div>
-      </div>
-      <div className="stat-grid">
+        </Text>
+      </Card>
+
+      <SimpleGrid cols={2} spacing={8} my="sm">
         <StatCard
           caption={`Total · ${period}`}
           value={stats ? formatSigned(stats.totalChange, unit) : '—'}
@@ -91,32 +108,35 @@ export default function Overview({
           value={stats ? formatSigned(stats.perWeek, unit) : '—'}
           sub={stats ? `${stats.elapsedDays}d elapsed` : 'No rate yet'}
         />
-      </div>
+      </SimpleGrid>
+
       <PeriodPicker value={period} onChange={setPeriod} />
       <WeightChart entries={within} unit={unit} />
-      <div className="card" style={{ marginTop: 12 }}>
-        <div className="stat-caption">Recent entry</div>
+
+      <Card withBorder padding="sm" mt="sm">
+        <Eyebrow>Recent entry</Eyebrow>
         {latest ? (
-          <button
-            type="button"
-            onClick={() => onOpenHistory()}
-            style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
+          <UnstyledButton
+            onClick={onOpenHistory}
+            w="100%"
+            ta="left"
+            mt={4}
             aria-label={`Open history, latest ${latest.date}`}
           >
-            <div style={{ fontSize: 18 }}>
+            <Text fz={18}>
               {formatWeight(latest.weightGrams, unit)} · {latest.date}
-            </div>
-            <div className="stat-sub">
+            </Text>
+            <Text size="sm" c="dimmed">
               {prevDelta === null ? 'First entry' : formatSigned(prevDelta, unit)}
-            </div>
-          </button>
+            </Text>
+          </UnstyledButton>
         ) : null}
-        <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-          <button type="button" className="btn" onClick={() => latest && onEdit(latest)}>
+        <Group mt={8}>
+          <Button variant="default" onClick={() => latest && onEdit(latest)}>
             Edit latest
-          </button>
-        </div>
-      </div>
+          </Button>
+        </Group>
+      </Card>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MantineProvider } from '@mantine/core';
 import Settings from './Settings';
 
 afterEach(() => cleanup());
@@ -18,27 +19,31 @@ const signedOut = {
 
 function renderSettings() {
   render(
-    <Settings
-      records={records}
-      unit="kg"
-      storageBlocked={false}
-      onUnit={() => {}}
-      onClear={() => {}}
-      sync={signedOut}
-    />,
+    <MantineProvider forceColorScheme="dark">
+      <Settings
+        records={records}
+        unit="kg"
+        storageBlocked={false}
+        onUnit={() => {}}
+        onClear={() => {}}
+        sync={signedOut}
+      />
+    </MantineProvider>,
   );
 }
 
 function renderWithSync(sync: Parameters<typeof Settings>[0]['sync']) {
   render(
-    <Settings
-      records={records}
-      unit="kg"
-      storageBlocked={false}
-      onUnit={() => {}}
-      onClear={() => {}}
-      sync={sync}
-    />,
+    <MantineProvider forceColorScheme="dark">
+      <Settings
+        records={records}
+        unit="kg"
+        storageBlocked={false}
+        onUnit={() => {}}
+        onClear={() => {}}
+        sync={sync}
+      />
+    </MantineProvider>,
   );
 }
 

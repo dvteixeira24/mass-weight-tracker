@@ -1,5 +1,5 @@
+import { Button, Group } from '@mantine/core';
 import type { PeriodKey } from '../domain/weight';
-import './PeriodPicker.css';
 
 const PERIODS: PeriodKey[] = ['7D', '30D', '3M', '6M', '1Y', 'All'];
 
@@ -11,18 +11,24 @@ export default function PeriodPicker({
   onChange: (p: PeriodKey) => void;
 }) {
   return (
-    <div className="periods" role="group" aria-label="Chart period">
+    <Group gap={6} mt="sm" role="group" aria-label="Chart period">
       {PERIODS.map((p) => (
-        <button
+        <Button
           key={p}
           type="button"
-          className={p === value ? 'active' : ''}
+          size="xs"
+          h={44}
+          px={12}
+          fz={13}
+          fw={p === value ? 700 : 400}
+          variant={p === value ? 'filled' : 'default'}
+          color="mass"
           aria-pressed={p === value}
           onClick={() => onChange(p)}
         >
           {p}
-        </button>
+        </Button>
       ))}
-    </div>
+    </Group>
   );
 }

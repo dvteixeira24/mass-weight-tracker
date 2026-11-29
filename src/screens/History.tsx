@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Alert, Box, Text, Title } from '@mantine/core';
 import {
   formatSigned,
   gramsToDisplay,
@@ -40,11 +41,13 @@ export default function History({
   if (sorted.length === 0) {
     return (
       <div>
-        <h1 style={{ fontSize: 36 }}>History</h1>
-        <div className="notice" role="status">
+        <Title order={1}>History</Title>
+        <Alert color="gray" variant="light" role="status" mt="sm">
           Nothing logged yet. Your entries will appear here grouped by month.
-        </div>
-        <EmptyState onAdd={onAdd} />
+        </Alert>
+        <Box mt="md">
+          <EmptyState onAdd={onAdd} />
+        </Box>
       </div>
     );
   }
@@ -59,15 +62,23 @@ export default function History({
 
   return (
     <div>
-      <h1 style={{ fontSize: 36 }}>History</h1>
-      <p style={{ color: 'var(--mass-muted)', fontSize: 13 }}>
+      <Title order={1}>History</Title>
+      <Text size="sm" c="dimmed" mt={4}>
         {sorted.length} {sorted.length === 1 ? 'entry' : 'entries'} · tap a row to edit
-      </p>
+      </Text>
       {groups.map(([month, rows]) => (
-        <section key={month} aria-label={month}>
-          <div className="history-group">
-            <h2>{month}</h2>
-          </div>
+        <Box component="section" key={month} aria-label={month}>
+          <Text
+            size="xs"
+            c="dimmed"
+            tt="uppercase"
+            fw={600}
+            mt="md"
+            mb={6}
+            style={{ letterSpacing: '0.12em' }}
+          >
+            {month}
+          </Text>
           {rows.map((r) => {
             const idx = sorted.findIndex((x) => x.id === r.id);
             return (
@@ -81,7 +92,7 @@ export default function History({
               />
             );
           })}
-        </section>
+        </Box>
       ))}
     </div>
   );

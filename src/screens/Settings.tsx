@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Button, Card, Group, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
 import { filterByRange, toCsv, todayLocal, type WeightRecord, type WeightUnit } from '../domain/weight';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -16,6 +17,14 @@ export interface SettingsProps {
     onSignOut: () => void;
     onDeleteAccount: () => void;
   };
+}
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <Text size="xs" c="dimmed" tt="uppercase" fw={600} style={{ letterSpacing: '0.12em' }}>
+      {children}
+    </Text>
+  );
 }
 
 export default function Settings({ records, unit, storageBlocked, onUnit, onClear, sync }: SettingsProps) {
@@ -45,115 +54,129 @@ export default function Settings({ records, unit, storageBlocked, onUnit, onClea
 
   return (
     <div>
-      <h1 style={{ fontSize: 36 }}>Settings</h1>
-      <div className="card" style={{ marginTop: 12 }}>
-        <div className="stat-caption">Units</div>
-        <p className="stat-sub">Switching units never changes stored values.</p>
-        <div className="unit-toggle" role="group" aria-label="Units">
-          {(['kg', 'lb'] as WeightUnit[]).map((u) => (
-            <button key={u} type="button" aria-pressed={unit === u} onClick={() => onUnit(u)}>
-              {u}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="card" style={{ marginTop: 8 }}>
-        <div className="stat-caption">Account &amp; sync</div>
-        {sync.status === 'signed-out' ? (
-          <>
-            <p className="stat-sub">Entries stay on this device. Sign in to use them on all your devices.</p>
-            <div className="btn-row">
-              <a className="btn primary" href="/api/auth/google">
+      <Title order={1}>Settings</Title>
+
+      <Stack gap="xs" mt="sm">
+        <Card withBorder padding="sm">
+          <SectionLabel>Units</SectionLabel>
+          <Text size="xs" c="dimmed" mt={2}>
+            Switching units never changes stored values.
+          </Text>
+          <Group grow gap={8} mt="sm" role="group" aria-label="Units">
+            {(['kg', 'lb'] as WeightUnit[]).map((u) => (
+              <Button
+                key={u}
+                type="button"
+                h={44}
+                variant={unit === u ? 'filled' : 'default'}
+                aria-pressed={unit === u}
+                onClick={() => onUnit(u)}
+              >
+                {u}
+              </Button>
+            ))}
+          </Group>
+        </Card>
+
+        <Card withBorder padding="sm">
+          <SectionLabel>Account &amp; sync</SectionLabel>
+          {sync.status === 'signed-out' ? (
+            <>
+              <Text size="xs" c="dimmed" mt={2}>
+                Entries stay on this device. Sign in to use them on all your devices.
+              </Text>
+              <Button component="a" href="/api/auth/google" mt="sm" h={44} fullWidth>
                 Sign in with Google
-              </a>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="stat-sub">Signed in as {sync.email ?? 'your Google account'}.</p>
-            <p className="stat-sub" role={sync.status === 'error' ? 'alert' : 'status'}>
-              {sync.status === 'syncing'
-                ? 'Syncing…'
-                : sync.status === 'error'
-                  ? 'Not synced — will retry when you are online.'
-                  : sync.lastSyncedAt
-                    ? `Last synced ${new Date(sync.lastSyncedAt).toLocaleString()}.`
-                    : 'Not synced yet.'}
-            </p>
-            <div className="btn-row">
-              <button type="button" className="btn" onClick={sync.onSyncNow}>
-                Sync now
-              </button>
-              <button type="button" className="btn" onClick={sync.onSignOut}>
-                Sign out
-              </button>
-            </div>
-            <div className="btn-row">
-              <button type="button" className="btn danger" onClick={() => setConfirming('account')}>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Text size="xs" c="dimmed" mt={2}>
+                Signed in as {sync.email ?? 'your Google account'}.
+              </Text>
+              <Text size="xs" c="dimmed" mt={2} role={sync.status === 'error' ? 'alert' : 'status'}>
+                {sync.status === 'syncing'
+                  ? 'Syncing…'
+                  : sync.status === 'error'
+                    ? 'Not synced — will retry when you are online.'
+                    : sync.lastSyncedAt
+                      ? `Last synced ${new Date(sync.lastSyncedAt).toLocaleString()}.`
+                      : 'Not synced yet.'}
+              </Text>
+              <Group mt="sm" grow gap={8}>
+                <Button variant="default" onClick={sync.onSyncNow}>
+                  Sync now
+                </Button>
+                <Button variant="default" onClick={sync.onSignOut}>
+                  Sign out
+                </Button>
+              </Group>
+              <Button color="red" variant="outline" mt="xs" fullWidth onClick={() => setConfirming('account')}>
                 Delete account and cloud data
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-      <div className="card" style={{ marginTop: 8 }}>
-        <div className="stat-caption">Backup</div>
-        <p className="stat-sub">Export weight entries as CSV (date, kg, lb — oldest first).</p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <div className="field">
-            <label htmlFor="export-from">From</label>
-            <input
-              id="export-from"
+              </Button>
+            </>
+          )}
+        </Card>
+
+        <Card withBorder padding="sm">
+          <SectionLabel>Backup</SectionLabel>
+          <Text size="xs" c="dimmed" mt={2}>
+            Export weight entries as CSV (date, kg, lb — oldest first).
+          </Text>
+          <SimpleGrid cols={2} spacing={8} mt="sm">
+            <TextInput
+              label="From"
               type="date"
               max={todayLocal()}
               value={from}
-              onChange={(e) => setFrom(e.target.value)}
+              onChange={(e) => setFrom(e.currentTarget.value)}
             />
-          </div>
-          <div className="field">
-            <label htmlFor="export-to">To</label>
-            <input
-              id="export-to"
+            <TextInput
+              label="To"
               type="date"
               max={todayLocal()}
               value={to}
-              onChange={(e) => setTo(e.target.value)}
+              onChange={(e) => setTo(e.currentTarget.value)}
             />
-          </div>
-        </div>
-        <p className="stat-sub" role={rangeValid ? undefined : 'alert'}>
-          {rangeValid
-            ? `${ranged.length} ${ranged.length === 1 ? 'entry' : 'entries'} in range. Leave a date empty for no limit.`
-            : 'Start date must be on or before end date.'}
-        </p>
-        <div className="btn-row">
-          <button type="button" className="btn primary" onClick={download} disabled={!canExport}>
+          </SimpleGrid>
+          <Text size="xs" c="dimmed" mt="xs" role={rangeValid ? undefined : 'alert'}>
+            {rangeValid
+              ? `${ranged.length} ${ranged.length === 1 ? 'entry' : 'entries'} in range. Leave a date empty for no limit.`
+              : 'Start date must be on or before end date.'}
+          </Text>
+          <Button mt="sm" h={44} onClick={download} disabled={!canExport}>
             Export CSV
-          </button>
-        </div>
-      </div>
-      <div className="card" style={{ marginTop: 8 }}>
-        <div className="stat-caption">Storage</div>
-        <p className="stat-sub" role={storageBlocked ? 'alert' : undefined}>
-          {storageBlocked
-            ? 'Browser storage is blocked — entries cannot be saved on this device. Nothing was deleted.'
-            : sync.status === 'signed-out'
-              ? 'Entries live only in this browser/device (localStorage). They can be cleared by the browser and do not sync. Keep a CSV backup.'
-              : 'Entries are saved in this browser and synced to this app’s Cloudflare database for your Google account. Sign out or delete the account to stop syncing.'}
-        </p>
-      </div>
-      <div className="card" style={{ marginTop: 8 }}>
-        <div className="stat-caption">Delete</div>
-        <div className="btn-row">
-          <button type="button" className="btn danger" onClick={() => setConfirming('entries')}>
+          </Button>
+        </Card>
+
+        <Card withBorder padding="sm">
+          <SectionLabel>Storage</SectionLabel>
+          <Text size="xs" c="dimmed" mt={2} role={storageBlocked ? 'alert' : undefined}>
+            {storageBlocked
+              ? 'Browser storage is blocked — entries cannot be saved on this device. Nothing was deleted.'
+              : sync.status === 'signed-out'
+                ? 'Entries live only in this browser/device (localStorage). They can be cleared by the browser and do not sync. Keep a CSV backup.'
+                : "Entries are saved in this browser and synced to this app's Cloudflare database for your Google account. Sign out or delete the account to stop syncing."}
+          </Text>
+        </Card>
+
+        <Card withBorder padding="sm">
+          <SectionLabel>Delete</SectionLabel>
+          <Button color="red" variant="outline" mt="sm" fullWidth onClick={() => setConfirming('entries')}>
             Delete all entries
-          </button>
-        </div>
-      </div>
+          </Button>
+        </Card>
+      </Stack>
+
       {confirming === 'entries' ? (
         <ConfirmDialog
           title="Delete all entries?"
-          body={<p>This removes all weight entries from this browser. Your unit preference is kept. Consider exporting CSV first.</p>}
+          body={
+            <p>
+              This removes all weight entries from this browser. Your unit preference is kept. Consider
+              exporting CSV first.
+            </p>
+          }
           confirmLabel="Delete everything"
           onCancel={() => setConfirming(null)}
           onConfirm={() => {
@@ -165,7 +188,12 @@ export default function Settings({ records, unit, storageBlocked, onUnit, onClea
       {confirming === 'account' ? (
         <ConfirmDialog
           title="Delete account and cloud data?"
-          body={<p>Removes your synced entries and sign-in from the server. Entries on this device are kept. You can sign in again later.</p>}
+          body={
+            <p>
+              Removes your synced entries and sign-in from the server. Entries on this device are kept. You
+              can sign in again later.
+            </p>
+          }
           confirmLabel="Delete cloud data"
           onCancel={() => setConfirming(null)}
           onConfirm={() => {

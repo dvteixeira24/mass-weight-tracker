@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Alert, Button, Drawer, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import {
   displayToGrams,
   gramsToDisplay,
@@ -39,22 +40,11 @@ export default function WeightEntrySheet({
   const [error, setError] = useState('');
   const [confirmReplace, setConfirmReplace] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const firstField = useRef<HTMLInputElement>(null);
-  const opener = useRef<Element | null>(null);
   const dirty = weight !== initialWeight || date !== initialDate;
 
-  useEffect(() => {
-    opener.current = document.activeElement;
-    firstField.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !dirty) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      (opener.current as HTMLElement | null)?.focus?.();
-    };
-  }, [onClose, dirty]);
+  const close = () => {
+    if (!dirty) onClose();
+  };
 
   const submit = (force = false) => {
     const v = Number(weight);
@@ -87,87 +77,89 @@ export default function WeightEntrySheet({
   };
 
   return (
-    <div
-      className="sheet-backdrop"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !dirty) onClose();
-      }}
+    <Drawer
+      opened
+      onClose={close}
+      position="bottom"
+      size="auto"
+      padding="md"
+      withCloseButton={false}
+      closeOnClickOutside={!dirty}
+      closeOnEscape={!dirty}
+      overlayProps={{ backgroundOpacity: 0.6 }}
+      classNames={{ content: 'sheet' }}
+      styles={{ content: { maxHeight: '92dvh', borderRadius: '3px 3px 0 0' } }}
+      title={<Title order={2}>{initial ? 'Edit entry' : 'Log weight'}</Title>}
     >
-      <div role="dialog" aria-modal="true" aria-label={initial ? 'Edit weight' : 'Log weight'} className="sheet">
-        <h2>{initial ? 'Edit entry' : 'Log weight'}</h2>
+      <Stack gap="sm">
         {last && !initial ? (
-          <p style={{ color: 'var(--mass-muted)', fontSize: 13 }}>
+          <Text size="xs" c="dimmed">
             Last entry: {last.date} — {gramsToDisplay(last.weightGrams, unit).toFixed(1)} {unit}
-          </p>
+          </Text>
         ) : null}
-        <div className="field">
-          <label htmlFor="w-weight">Weight ({unit})</label>
-          <input
-            id="w-weight"
-            ref={firstField}
-            type="number"
-            inputMode="decimal"
-            min={1}
-            max={1500}
-            step="any"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-            placeholder={`e.g. ${unit === 'kg' ? '70.5' : '155.3'}`}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="w-date">Date</label>
-          <input
-            id="w-date"
-            type="date"
-            value={date}
-            max={todayLocal()}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </div>
-        <div className="error" role="alert">
+
+        <TextInput
+          label={`Weight (${unit})`}
+          type="number"
+          inputMode="decimal"
+          min={1}
+          max={1500}
+          step="any"
+          value={weight}
+          onChange={(e) => setWeight(e.currentTarget.value)}
+          placeholder={`e.g. ${unit === 'kg' ? '70.5' : '155.3'}`}
+          data-autofocus
+        />
+        <TextInput
+          label="Date"
+          type="date"
+          value={date}
+          max={todayLocal()}
+          onChange={(e) => setDate(e.currentTarget.value)}
+        />
+
+        <Text c="red" size="sm" role="alert" mih={20}>
           {error}
-        </div>
+        </Text>
+
         {confirmReplace ? (
-          <div className="notice" role="alert">
-            <p>
-              An entry for {date} already exists. Replace it?
-            </p>
-            <div className="btn-row">
-              <button type="button" className="btn" onClick={() => setConfirmReplace(false)}>
+          <Alert color="red" variant="light" role="alert" title="Replace this entry?">
+            An entry for {date} already exists. Replace it?
+            <Group mt="sm" grow>
+              <Button variant="default" onClick={() => setConfirmReplace(false)}>
                 Keep existing
-              </button>
-              <button type="button" className="btn primary" onClick={() => submit(true)}>
-                Replace
-              </button>
-            </div>
-          </div>
+              </Button>
+              <Button onClick={() => submit(true)}>Replace</Button>
+            </Group>
+          </Alert>
         ) : null}
-        <div className="btn-row">
-          <button type="button" className="btn" onClick={onClose}>
-            Cancel
-          </button>
-          {initial && onDelete ? (
-            confirmDelete ? (
+
+        {initial && onDelete ? (
+          <Group grow>
+            {confirmDelete ? (
               <>
-                <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
+                <Button variant="default" onClick={() => setConfirmDelete(false)}>
                   Keep
-                </button>
-                <button type="button" className="btn danger" onClick={() => onDelete(initial.id)}>
+                </Button>
+                <Button color="red" variant="outline" onClick={() => onDelete(initial.id)}>
                   Delete entry
-                </button>
+                </Button>
               </>
             ) : (
-              <button type="button" className="btn danger" onClick={() => setConfirmDelete(true)}>
+              <Button color="red" variant="outline" onClick={() => setConfirmDelete(true)}>
                 Delete
-              </button>
-            )
-          ) : null}
-          <button type="button" className="btn primary" onClick={() => submit()}>
-            Save
-          </button>
-        </div>
-      </div>
-    </div>
+              </Button>
+            )}
+          </Group>
+        ) : null}
+
+        <Group grow>
+          <Button variant="default" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={() => submit()}>Save</Button>
+        </Group>
+      </Stack>
+    </Drawer>
   );
 }

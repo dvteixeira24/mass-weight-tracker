@@ -139,14 +139,12 @@ test.describe('MVP journeys', () => {
       );
     }, days);
     await page.reload();
-    await expect(page.getByRole('img', { name: /weight trend/i })).toBeVisible();
+    await expect(page.getByText(/weight trend/i)).toBeVisible();
     await page.getByRole('button', { name: /^7d$/i }).click();
     await expect(page.getByRole('button', { name: /^7d$/i })).toHaveAttribute('aria-pressed', 'true');
-    // keyboard-focus a chart point → live detail
-    const points = page.locator('.chart-point[role="button"]');
-    expect(await points.count()).toBeGreaterThan(0);
-    await points.first().focus();
-    await expect(page.locator('.chart-wrap div[aria-live]')).toContainText(/^\d{4}-\d{2}-\d{2}:/);
+    // keyboard-accessible alternative to the chart: the data table lists every entry
+    await page.getByRole('button', { name: /data table/i }).click();
+    await expect(page.getByRole('table')).toContainText(/\d{4}-\d{2}-\d{2}/);
     await noOverflow(page);
     await shot(page, 'overview-chart');
   });

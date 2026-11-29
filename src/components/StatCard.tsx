@@ -1,3 +1,5 @@
+import { Card, Text } from '@mantine/core';
+
 export default function StatCard({
   caption,
   value,
@@ -8,12 +10,18 @@ export default function StatCard({
   sub?: string;
 }) {
   return (
-    <div className="card">
-      <div className="stat-caption">{caption}</div>
-      <div className="stat-value" aria-live="polite">
+    <Card withBorder padding="sm">
+      <Text size="xs" c="dimmed" tt="uppercase" fw={600} style={{ letterSpacing: '0.12em' }}>
+        {caption}
+      </Text>
+      <Text fz={22} mt={4} aria-live="polite">
         {value}
-      </div>
-      {sub ? <div className="stat-sub">{sub}</div> : null}
-    </div>
+      </Text>
+      {sub ? (
+        <Text size="xs" c="dimmed" mt={2}>
+          {sub}
+        </Text>
+      ) : null}
+    </Card>
   );
 }

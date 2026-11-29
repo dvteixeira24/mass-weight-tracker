@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Box, Button, Group, Modal } from '@mantine/core';
 
 export default function ConfirmDialog({
   title,
@@ -14,24 +15,24 @@ export default function ConfirmDialog({
   onCancel: () => void;
 }) {
   return (
-    <div
-      className="sheet-backdrop"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onCancel();
-      }}
+    <Modal
+      opened
+      onClose={onCancel}
+      title={title}
+      centered
+      overlayProps={{ backgroundOpacity: 0.6 }}
     >
-      <div role="alertdialog" aria-modal="true" aria-label={title} className="sheet">
-        <h2>{title}</h2>
-        <div>{body}</div>
-        <div className="btn-row">
-          <button type="button" className="btn" onClick={onCancel}>
-            Cancel
-          </button>
-          <button type="button" className="btn danger" onClick={onConfirm} autoFocus>
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+      <Box c="dimmed" fz="sm">
+        {body}
+      </Box>
+      <Group mt="md" grow>
+        <Button variant="default" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button color="red" variant="outline" onClick={onConfirm} data-autofocus>
+          {confirmLabel}
+        </Button>
+      </Group>
+    </Modal>
   );
 }
