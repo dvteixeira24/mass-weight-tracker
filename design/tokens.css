@@ -9,7 +9,7 @@
   --mass-accent: #c5f17c;
   --mass-accent-ink: #172017;
   --mass-negative: #e9a49b;
-  --mass-ui-font: Inter, Manrope, system-ui, sans-serif;
+  --mass-ui-font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mass-editorial-font: Georgia, 'Times New Roman', serif;
   --mass-page-gutter: 27px;
   --mass-content-max: 480px;
