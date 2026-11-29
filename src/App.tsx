@@ -97,13 +97,7 @@ function AppBody() {
         </Alert>
       ) : null}
       {screen === 'overview' ? (
-        <Overview
-          records={store.data.records}
-          unit={unit}
-          onAdd={openAdd}
-          onOpenHistory={() => setScreen('history')}
-          onEdit={openEdit}
-        />
+        <Overview records={store.data.records} unit={unit} onAdd={openAdd} onEdit={openEdit} />
       ) : null}
       {screen === 'history' ? (
         <History records={store.data.records} unit={unit} onEdit={openEdit} onAdd={openAdd} />

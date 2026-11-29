@@ -1,5 +1,5 @@
 /* mass. service worker — offline app-shell cache. Versioned; old caches purged on activate. */
-const CACHE = 'mass-weight-tracker-v3';
+const CACHE = 'mass-weight-tracker-v4';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add('/')).then(() => self.skipWaiting()));
@@ -25,15 +25,19 @@ self.addEventListener('fetch', (event) => {
   // immediately; the cached shell is only used when offline.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put('/', copy));
+      (async () => {
+        try {
+          const response = await fetch(request);
+          if (response.ok) {
+            const cache = await caches.open(CACHE);
+            await cache.put('/', response.clone());
+            return response;
           }
-          return response;
-        })
-        .catch(() => caches.match('/')),
+          return (await caches.match('/')) || response;
+        } catch {
+          return (await caches.match('/')) || Response.error();
+        }
+      })(),
     );
     return;
   }

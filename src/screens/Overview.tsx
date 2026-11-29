@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Box, Button, Card, Group, SimpleGrid, Text, Title, UnstyledButton } from '@mantine/core';
+import { Box, Button, Card, SimpleGrid, Text, Title } from '@mantine/core';
 import {
   filterByPeriod,
   formatSigned,
@@ -36,13 +36,11 @@ export default function Overview({
   records,
   unit,
   onAdd,
-  onOpenHistory,
   onEdit,
 }: {
   records: WeightRecord[];
   unit: WeightUnit;
   onAdd: () => void;
-  onOpenHistory: () => void;
   onEdit: (r: WeightRecord) => void;
 }) {
   const [period, setPeriod] = useState<PeriodKey>('3M');
@@ -84,7 +82,7 @@ export default function Overview({
         Your progress
       </Title>
 
-      <Card withBorder padding="sm" mt="sm">
+      <Card withBorder padding="sm" mt="md">
         <Eyebrow>Latest weight</Eyebrow>
         <Text fz={44} lh={1.1} style={{ fontFamily: 'var(--mass-editorial-font)' }}>
           {latest ? formatWeight(latest.weightGrams, unit).replace(` ${unit}`, '') : '—'}{' '}
@@ -95,9 +93,20 @@ export default function Overview({
         <Text size="xs" c="dimmed">
           {latest ? `Last recorded on ${latest.date}` : 'No entries yet.'}
         </Text>
+        {latest ? (
+          <Text size="xs" c="dimmed">
+            {prevDelta === null ? 'First entry' : `${formatSigned(prevDelta, unit)} since the previous entry`}
+          </Text>
+        ) : null}
+        {latest ? (
+          <Button variant="default" mt={8} h={44} w="fit-content" onClick={() => onEdit(latest)}>
+            Edit latest
+          </Button>
+        ) : null}
       </Card>
 
-      <SimpleGrid cols={2} spacing={8} my="sm">
+      <PeriodPicker value={period} onChange={setPeriod} />
+      <SimpleGrid cols={2} spacing={8} mt="xs">
         <StatCard
           caption={`Total · ${period}`}
           value={stats ? formatSigned(stats.totalChange, unit) : '—'}
@@ -109,34 +118,7 @@ export default function Overview({
           sub={stats ? `${stats.elapsedDays}d elapsed` : 'No rate yet'}
         />
       </SimpleGrid>
-
-      <PeriodPicker value={period} onChange={setPeriod} />
       <WeightChart entries={within} unit={unit} />
-
-      <Card withBorder padding="sm" mt="sm">
-        <Eyebrow>Recent entry</Eyebrow>
-        {latest ? (
-          <UnstyledButton
-            onClick={onOpenHistory}
-            w="100%"
-            ta="left"
-            mt={4}
-            aria-label={`Open history, latest ${latest.date}`}
-          >
-            <Text fz={18}>
-              {formatWeight(latest.weightGrams, unit)} · {latest.date}
-            </Text>
-            <Text size="sm" c="dimmed">
-              {prevDelta === null ? 'First entry' : formatSigned(prevDelta, unit)}
-            </Text>
-          </UnstyledButton>
-        ) : null}
-        <Group mt={8}>
-          <Button variant="default" onClick={() => latest && onEdit(latest)}>
-            Edit latest
-          </Button>
-        </Group>
-      </Card>
     </div>
   );
 }

@@ -11,14 +11,15 @@ export default function PeriodPicker({
   onChange: (p: PeriodKey) => void;
 }) {
   return (
-    <Group gap={6} mt="sm" role="group" aria-label="Chart period">
+    <Group grow wrap="nowrap" gap={6} mt="sm" role="group" aria-label="Period">
       {PERIODS.map((p) => (
         <Button
           key={p}
           type="button"
           size="xs"
           h={44}
-          px={12}
+          miw={0}
+          px={0}
           fz={13}
           fw={p === value ? 700 : 400}
           variant={p === value ? 'filled' : 'default'}

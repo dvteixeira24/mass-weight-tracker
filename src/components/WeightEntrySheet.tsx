@@ -88,7 +88,7 @@ export default function WeightEntrySheet({
       closeOnEscape={!dirty}
       overlayProps={{ backgroundOpacity: 0.6 }}
       classNames={{ content: 'sheet' }}
-      styles={{ content: { maxHeight: '92dvh', borderRadius: '3px 3px 0 0' } }}
+      styles={{ content: { height: 'auto', maxHeight: '92dvh', borderRadius: '3px 3px 0 0' } }}
       title={<Title order={2}>{initial ? 'Edit entry' : 'Log weight'}</Title>}
     >
       <Stack gap="sm">

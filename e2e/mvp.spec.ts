@@ -119,7 +119,7 @@ test.describe('MVP journeys', () => {
     await shot(page, 'settings');
   });
 
-  test('chart renders with 2+ points; periods toggle; keyboard point detail', async ({ page }) => {
+  test('chart renders with 2+ points; periods toggle; data table', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     const days: Array<{ id: string; date: string; weightGrams: number }> = [];
@@ -172,6 +172,8 @@ test.describe('MVP journeys', () => {
       () => navigator.serviceWorker?.controller?.state === 'activated',
       { timeout: 60_000 },
     );
+    // Install must have cached the app shell before the offline reload is meaningful.
+    await page.waitForFunction(async () => !!(await caches.match('/')), { timeout: 60_000 });
     await context.setOffline(true);
     await page.reload();
     // generous timeout: under parallel workers the offline navigation can be slow
@@ -227,6 +229,17 @@ test.describe('MVP journeys', () => {
       );
       await page.reload();
       await noOverflow(page);
+      const periodRows = await page.evaluate(
+        () =>
+          new Set(
+            [
+              ...document.querySelectorAll<HTMLButtonElement>(
+                '[role="group"][aria-label="Period"] button',
+              ),
+            ].map((b) => Math.round(b.getBoundingClientRect().top)),
+          ).size,
+      );
+      expect(periodRows, 'period chips fit one row').toBe(1);
       // sheet open also fits
       await page.getByRole('button', { name: /log weight/i }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
