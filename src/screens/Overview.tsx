@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Box, Button, SimpleGrid, Text, Title } from '@mantine/core';
+import { Box, Button, Flex, Text, Title } from '@mantine/core';
 import {
   filterByPeriod,
   formatSigned,
@@ -82,43 +82,51 @@ export default function Overview({
         Your progress
       </Title>
 
-      <Box mt="lg">
-        <Title order={2}>Latest weight</Title>
-        <Text fz={44} lh={1.1} mt={4} style={{ fontFamily: 'var(--mass-editorial-font)' }}>
-          {latest ? formatWeight(latest.weightGrams, unit).replace(` ${unit}`, '') : '—'}{' '}
-          <Text span fz={18} c="mass.3">
-            {unit}
+      <Flex gap="md" mt="lg" align="flex-start" wrap="wrap">
+        <Box style={{ flex: '1 1 170px', minWidth: 0 }}>
+          <Title order={2}>Latest weight</Title>
+          <Text fz={44} lh={1.1} mt={4} style={{ fontFamily: 'var(--mass-editorial-font)' }}>
+            {latest ? formatWeight(latest.weightGrams, unit).replace(` ${unit}`, '') : '—'}{' '}
+            <Text span fz={18} c="mass.3">
+              {unit}
+            </Text>
           </Text>
-        </Text>
-        <Text size="xs" c="dimmed">
-          {latest ? `Last recorded on ${latest.date}` : 'No entries yet.'}
-        </Text>
-        {latest ? (
           <Text size="xs" c="dimmed">
-            {prevDelta === null ? 'First entry' : `${formatSigned(prevDelta, unit)} since the previous entry`}
+            {latest ? `Last recorded on ${latest.date}` : 'No entries yet.'}
           </Text>
-        ) : null}
-        {latest ? (
-          <Button variant="default" mt={8} h={44} w="fit-content" onClick={() => onEdit(latest)}>
-            Edit latest
-          </Button>
-        ) : null}
-      </Box>
+          {latest ? (
+            <Text size="xs" c="dimmed">
+              {prevDelta === null ? 'First entry' : `${formatSigned(prevDelta, unit)} since the previous entry`}
+            </Text>
+          ) : null}
+          {latest ? (
+            <Button variant="default" mt={8} h={44} w="fit-content" onClick={() => onEdit(latest)}>
+              Edit latest
+            </Button>
+          ) : null}
+        </Box>
 
-      <PeriodPicker value={period} onChange={setPeriod} />
-      <SimpleGrid cols={2} spacing={16} mt="md">
-        <StatBlock
-          caption={`Total · ${period}`}
-          value={stats ? formatSigned(stats.totalChange, unit) : '—'}
-          sub={stats ? `${stats.count} entries · ${PERIOD_LABEL[period]}` : 'Need 2 dated entries'}
-        />
-        <StatBlock
-          caption="Per week"
-          value={stats ? formatSigned(stats.perWeek, unit) : '—'}
-          sub={stats ? `${stats.elapsedDays}d elapsed` : 'No rate yet'}
-        />
-      </SimpleGrid>
-      <WeightChart entries={within} unit={unit} />
+        <Box w={132} style={{ flex: '0 0 132px' }}>
+          <StatBlock
+            caption={`Total · ${period}`}
+            value={stats ? formatSigned(stats.totalChange, unit) : '—'}
+            sub={stats ? `${stats.count} entries · ${PERIOD_LABEL[period]}` : 'Need 2 dated entries'}
+          />
+          <Box mt="md">
+            <StatBlock
+              caption="Per week"
+              value={stats ? formatSigned(stats.perWeek, unit) : '—'}
+              sub={stats ? `${stats.elapsedDays}d elapsed` : 'No rate yet'}
+            />
+          </Box>
+        </Box>
+      </Flex>
+
+      <WeightChart
+        entries={within}
+        unit={unit}
+        controls={<PeriodPicker value={period} onChange={setPeriod} />}
+      />
     </div>
   );
 }

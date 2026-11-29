@@ -1,4 +1,4 @@
-import { Text, Title } from '@mantine/core';
+import { Text } from '@mantine/core';
 
 export default function StatBlock({
   caption,
@@ -11,14 +11,14 @@ export default function StatBlock({
 }) {
   return (
     <div>
-      <Title order={2} size="h3">
+      <Text size="sm" fw={700}>
         {caption}
-      </Title>
-      <Text fz={28} mt={4} aria-live="polite">
+      </Text>
+      <Text fz={28} lh={1.15} mt={2} aria-live="polite">
         {value}
       </Text>
       {sub ? (
-        <Text size="xs" c="dimmed" mt={2}>
+        <Text fz={11} c="dimmed" mt={2}>
           {sub}
         </Text>
       ) : null}

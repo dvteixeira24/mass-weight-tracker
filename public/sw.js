@@ -1,5 +1,5 @@
 /* mass. service worker - offline app-shell cache. Versioned; old caches purged on activate. */
-const CACHE = 'mass-weight-tracker-v6';
+const CACHE = 'mass-weight-tracker-v7';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add('/')).then(() => self.skipWaiting()));
