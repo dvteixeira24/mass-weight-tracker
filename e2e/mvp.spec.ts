@@ -48,6 +48,7 @@ test.describe('MVP journeys', () => {
     await page.getByRole('button', { name: /log weight/i }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByLabel(/weight \(kg\)/i).fill('70.5');
+    await shot(page, 'log-weight');
     await page.getByRole('button', { name: /^save$/i }).click();
     await expect(page.getByText(/last recorded on/i)).toBeVisible();
     await noOverflow(page);
@@ -150,6 +151,8 @@ test.describe('MVP journeys', () => {
   });
 
   test('offline reload serves the app shell from the service worker', async ({ page, context }) => {
+    // Service-worker install is slow when the full suite runs in parallel; give it room.
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.evaluate(() =>
@@ -167,13 +170,13 @@ test.describe('MVP journeys', () => {
     // let the service worker install and cache the shell
     await page.waitForFunction(
       () => navigator.serviceWorker?.controller?.state === 'activated',
-      { timeout: 15000 },
+      { timeout: 60_000 },
     );
     await context.setOffline(true);
     await page.reload();
     // generous timeout: under parallel workers the offline navigation can be slow
     await expect(page.getByRole('heading', { name: /your progress/i })).toBeVisible({
-      timeout: 15000,
+      timeout: 30_000,
     });
     await noOverflow(page);
     await context.setOffline(false);

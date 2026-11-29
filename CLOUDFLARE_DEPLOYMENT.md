@@ -56,7 +56,8 @@ Secrets: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Local dev also sets `APP_OR
    - `http://localhost:8787/api/auth/google/callback`
    - `https://<worker-host>/api/auth/google/callback`
    Consent screen: External, scopes `openid`, `email`, `profile`; add the owner as a test user while in Testing.
-5. `pnpm build && pnpm deploy`.
+5. Bump `CACHE` in `public/sw.js` (for example `mass-weight-tracker-v4`), then
+   `pnpm build && pnpm deploy`.
 6. Open the `*.workers.dev` URL (or custom domain, registered in the redirect list), sign in from Settings, add an entry, and confirm the row in D1:
 
 ```bash

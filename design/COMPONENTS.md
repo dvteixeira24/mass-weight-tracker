@@ -70,6 +70,12 @@ Mantine is forced to the dark scheme; the app has no light mode.
 | Chart data alternative | `Accordion` + `Table` (keyboard reachable, full ISO dates) |
 | Links | `Button component="a"` or `Anchor`; never a raw `<a>` |
 
+## Previews
+
+`design/previews/*.png` and `design/contact-sheet.png` are generated from the shipped UI, not
+hand-drawn. After a UI change run the e2e suite (it writes `e2e/screenshots/*.png`) and then
+`python design/render_screens.py` (Pillow required). Keep the updated images in the same change.
+
 ## Rules for adding UI
 
 1. Search Mantine first (`@mantine/core`, `@mantine/charts`); use the component with its

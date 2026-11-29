@@ -22,3 +22,14 @@ pnpm exec playwright test
 ```
 
 `pnpm build` runs `tsc --noEmit`; Playwright serves the built app through `pnpm preview`.
+
+## Assets: regenerate, never leave stale
+
+- After any UI change, run `pnpm exec playwright test` (writes `e2e/screenshots/*.png`) and then
+  `python design/render_screens.py` (writes `design/previews/*.png` and
+  `design/contact-sheet.png`). Commit those images with the UI change. Do not hand-draw previews.
+- When shipping, bump `CACHE` in `public/sw.js` (`mass-weight-tracker-vN`) so clients purge the
+  previous app-shell cache. Navigations are network-first, so a deploy is picked up immediately;
+  the cache is the offline fallback.
+- After `pnpm deploy`, check the deployed URL serves the new hashed bundle before calling it
+  shipped.
