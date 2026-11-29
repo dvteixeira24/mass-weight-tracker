@@ -68,17 +68,9 @@ export default function History({
       </Text>
       {groups.map(([month, rows]) => (
         <Box component="section" key={month} aria-label={month}>
-          <Text
-            size="xs"
-            c="dimmed"
-            tt="uppercase"
-            fw={600}
-            mt="md"
-            mb={6}
-            style={{ letterSpacing: '0.12em' }}
-          >
+          <Title order={2} size="h3" mt="md" mb={6}>
             {month}
-          </Text>
+          </Title>
           {rows.map((r) => {
             const idx = sorted.findIndex((x) => x.id === r.id);
             return (

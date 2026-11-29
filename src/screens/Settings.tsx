@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Group, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Group, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
 import { filterByRange, toCsv, todayLocal, type WeightRecord, type WeightUnit } from '../domain/weight';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -17,14 +17,6 @@ export interface SettingsProps {
     onSignOut: () => void;
     onDeleteAccount: () => void;
   };
-}
-
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <Text size="xs" c="dimmed" tt="uppercase" fw={600} style={{ letterSpacing: '0.12em' }}>
-      {children}
-    </Text>
-  );
 }
 
 export default function Settings({ records, unit, storageBlocked, onUnit, onClear, sync }: SettingsProps) {
@@ -56,9 +48,9 @@ export default function Settings({ records, unit, storageBlocked, onUnit, onClea
     <div>
       <Title order={1}>Settings</Title>
 
-      <Stack gap="xs" mt="sm">
-        <Card withBorder padding="sm">
-          <SectionLabel>Units</SectionLabel>
+      <Stack gap="lg" mt="md">
+        <div>
+          <Title order={2}>Units</Title>
           <Text size="xs" c="dimmed" mt={2}>
             Switching units never changes stored values.
           </Text>
@@ -76,10 +68,10 @@ export default function Settings({ records, unit, storageBlocked, onUnit, onClea
               </Button>
             ))}
           </Group>
-        </Card>
+        </div>
 
-        <Card withBorder padding="sm">
-          <SectionLabel>Account &amp; sync</SectionLabel>
+        <div>
+          <Title order={2}>Account &amp; sync</Title>
           {sync.status === 'signed-out' ? (
             <>
               <Text size="xs" c="dimmed" mt={2}>
@@ -116,10 +108,10 @@ export default function Settings({ records, unit, storageBlocked, onUnit, onClea
               </Button>
             </>
           )}
-        </Card>
+        </div>
 
-        <Card withBorder padding="sm">
-          <SectionLabel>Backup</SectionLabel>
+        <div>
+          <Title order={2}>Backup</Title>
           <Text size="xs" c="dimmed" mt={2}>
             Export weight entries as CSV (date, kg, lb — oldest first).
           </Text>
@@ -147,10 +139,10 @@ export default function Settings({ records, unit, storageBlocked, onUnit, onClea
           <Button mt="sm" h={44} onClick={download} disabled={!canExport}>
             Export CSV
           </Button>
-        </Card>
+        </div>
 
-        <Card withBorder padding="sm">
-          <SectionLabel>Storage</SectionLabel>
+        <div>
+          <Title order={2}>Storage</Title>
           <Text size="xs" c="dimmed" mt={2} role={storageBlocked ? 'alert' : undefined}>
             {storageBlocked
               ? 'Browser storage is blocked — entries cannot be saved on this device. Nothing was deleted.'
@@ -158,14 +150,14 @@ export default function Settings({ records, unit, storageBlocked, onUnit, onClea
                 ? 'Entries live only in this browser/device (localStorage). They can be cleared by the browser and do not sync. Keep a CSV backup.'
                 : "Entries are saved in this browser and synced to this app's Cloudflare database for your Google account. Sign out or delete the account to stop syncing."}
           </Text>
-        </Card>
+        </div>
 
-        <Card withBorder padding="sm">
-          <SectionLabel>Delete</SectionLabel>
+        <div>
+          <Title order={2}>Delete</Title>
           <Button color="red" variant="outline" mt="sm" fullWidth onClick={() => setConfirming('entries')}>
             Delete all entries
           </Button>
-        </Card>
+        </div>
       </Stack>
 
       {confirming === 'entries' ? (

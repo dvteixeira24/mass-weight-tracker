@@ -1,5 +1,5 @@
 import { LineChart } from '@mantine/charts';
-import { Accordion, Card, Table, Text } from '@mantine/core';
+import { Accordion, Box, Table, Text, Title } from '@mantine/core';
 import { gramsToDisplay, type WeightRecord, type WeightUnit } from '../domain/weight';
 
 function parseLocal(date: string): Date {
@@ -20,16 +20,14 @@ export default function WeightChart({
 }) {
   if (entries.length < 2) {
     return (
-      <Card withBorder padding="sm" mt="sm" className="chart-wrap">
-        <Text size="xs" c="dimmed" tt="uppercase" fw={600} style={{ letterSpacing: '0.12em' }}>
-          Weight trend
-        </Text>
+      <Box mt="lg" className="chart-wrap">
+        <Title order={2}>Weight trend</Title>
         <Text size="sm" c="dimmed" mt="xs">
           {entries.length === 0
             ? 'No measurements in this period. Add your first entry to start the trend.'
             : 'Only one measurement in this period. Add another day to draw the trend.'}
         </Text>
-      </Card>
+      </Box>
     );
   }
 
@@ -37,10 +35,8 @@ export default function WeightChart({
   const data = entries.map((r, i) => ({ date: shortDate(r.date), weight: values[i] }));
 
   return (
-    <Card withBorder padding="sm" mt="sm" className="chart-wrap">
-      <Text size="xs" c="dimmed" tt="uppercase" fw={600} style={{ letterSpacing: '0.12em' }}>
-        Weight trend
-      </Text>
+    <Box mt="lg" className="chart-wrap">
+      <Title order={2}>Weight trend</Title>
       <LineChart
         h={190}
         mt="xs"
@@ -90,6 +86,6 @@ export default function WeightChart({
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
-    </Card>
+    </Box>
   );
 }

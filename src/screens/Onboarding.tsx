@@ -43,9 +43,9 @@ export default function Onboarding({
 
       <Stack gap="sm" mt="md">
         <div>
-          <Text size="sm" c="dimmed" mb={6}>
+          <Title order={2} size="h3" mb={8}>
             Units
-          </Text>
+          </Title>
           <Group grow role="group" aria-label="Units">
             {(['kg', 'lb'] as WeightUnit[]).map((u) => (
               <Button

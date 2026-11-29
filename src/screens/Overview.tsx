@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Box, Button, Card, SimpleGrid, Text, Title } from '@mantine/core';
+import { Box, Button, SimpleGrid, Text, Title } from '@mantine/core';
 import {
   filterByPeriod,
   formatSigned,
@@ -11,7 +11,7 @@ import {
   type WeightUnit,
 } from '../domain/weight';
 import PeriodPicker from '../components/PeriodPicker';
-import StatCard from '../components/StatCard';
+import StatBlock from '../components/StatBlock';
 import WeightChart from '../components/WeightChart';
 import EmptyState from '../components/EmptyState';
 
@@ -82,9 +82,9 @@ export default function Overview({
         Your progress
       </Title>
 
-      <Card withBorder padding="sm" mt="md">
-        <Eyebrow>Latest weight</Eyebrow>
-        <Text fz={44} lh={1.1} style={{ fontFamily: 'var(--mass-editorial-font)' }}>
+      <Box mt="lg">
+        <Title order={2}>Latest weight</Title>
+        <Text fz={44} lh={1.1} mt={4} style={{ fontFamily: 'var(--mass-editorial-font)' }}>
           {latest ? formatWeight(latest.weightGrams, unit).replace(` ${unit}`, '') : '—'}{' '}
           <Text span fz={18} c="mass.3">
             {unit}
@@ -103,16 +103,16 @@ export default function Overview({
             Edit latest
           </Button>
         ) : null}
-      </Card>
+      </Box>
 
       <PeriodPicker value={period} onChange={setPeriod} />
-      <SimpleGrid cols={2} spacing={8} mt="xs">
-        <StatCard
+      <SimpleGrid cols={2} spacing={16} mt="md">
+        <StatBlock
           caption={`Total · ${period}`}
           value={stats ? formatSigned(stats.totalChange, unit) : '—'}
           sub={stats ? `${stats.count} entries · ${PERIOD_LABEL[period]}` : 'Need 2 dated entries'}
         />
-        <StatCard
+        <StatBlock
           caption="Per week"
           value={stats ? formatSigned(stats.perWeek, unit) : '—'}
           sub={stats ? `${stats.elapsedDays}d elapsed` : 'No rate yet'}

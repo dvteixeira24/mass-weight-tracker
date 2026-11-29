@@ -1,8 +1,8 @@
-import { Button, Card, Text, Title } from '@mantine/core';
+import { Button, Text, Title } from '@mantine/core';
 
 export default function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <Card withBorder padding="lg" ta="center">
+    <div>
       <Title order={2} mb={4}>
         No measurements yet
       </Title>
@@ -12,6 +12,6 @@ export default function EmptyState({ onAdd }: { onAdd: () => void }) {
       <Button mt="md" onClick={onAdd}>
         Add entry
       </Button>
-    </Card>
+    </div>
   );
 }

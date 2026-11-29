@@ -8,7 +8,8 @@ exists, themed to the tokens below.
 
 - Mobile-first; 390 x 844 px reference artboards; works from 320 px widths upward.
 - Dark stone background, light readable type, pale lime accent.
-- Almost-square edges (3 px), minimal elevation, clear section borders.
+- Almost-square edges (3 px), minimal elevation, no cards: sections are separated by a heading and
+  spacing, not by a bordered box.
 - Editorial serif for page headings; system sans-serif for data and controls.
 - Strong hierarchy: most recent weight > total change / weekly rate > chart > history.
 - No moral judgment about weight change: the same accent is used whether gaining or losing is
@@ -42,8 +43,8 @@ Mantine is forced to the dark scheme; the app has no light mode.
 | `--mass-accent` | `#c5f17c` | `colors.mass.3`, primary filled buttons |
 | `--mass-accent-ink` | `#172017` | contrast text on `mass` fills (`theme.black`, autoContrast) |
 | `--mass-negative` | `#e9a49b` | error/destructive text (`red` outline) |
-| `--mass-ui-font` | system-ui | `theme.fontFamily` |
-| `--mass-editorial-font` | Georgia serif | `theme.headings.fontFamily` |
+| `--mass-ui-font` | `system-ui, -apple-system, "Segoe UI", sans-serif` (OS face, no webfont) | `theme.fontFamily` |
+| `--mass-editorial-font` | `Georgia, "Times New Roman", serif` | `theme.headings.fontFamily` |
 | `--mass-corner-radius` | `3px` | `theme.defaultRadius: 'xs'` |
 | `--mass-content-max` | `480px` | `.mass-column` |
 | `--mass-page-gutter` | `27px` | `.mass-column` (20 px below 360 px) |
@@ -58,15 +59,15 @@ Mantine is forced to the dark scheme; the app has no light mode.
 | Settings action | `ActionIcon variant="default" size={44}` |
 | Bottom navigation | `Group component="nav"` + `UnstyledButton` + `Button` for Add |
 | Screen heading / eyebrow | `Title order={1}` / `Text size="xs" tt="uppercase" c="dimmed"` |
-| Cards and latest-weight panels | `Card withBorder` |
-| Stats | `Card` + `SimpleGrid` + `Text` (`aria-live` on the value) |
+| Screen sections | `Title order={2}` + spacing (`mt="lg"`); denser groups use `size="h3"` |
+| Stats | `SimpleGrid` + `Title order={2} size="h3"` + `Text` (`aria-live` on the value) |
 | Period / unit selection | `Group role="group"` of `Button` with `aria-pressed` |
 | Weight and date inputs | `TextInput` (`type="number"` / `type="date"`; native controls keep labels and dates) |
 | Entry sheet | `Drawer position="bottom"` (role `dialog`, focus trap, focus return) |
 | Confirmation dialogs | `Modal` (Cancel + destructive `Button variant="outline" color="red"`) |
 | Inline notices and errors | `Alert` with `role="alert"` / `role="status"` |
 | History rows | `UnstyledButton.history-row` with `aria-label="Edit entry YYYY-MM-DD"` |
-| Trend chart | `LineChart` from `@mantine/charts` inside a `Card` |
+| Trend chart | `LineChart` from `@mantine/charts` in the page flow |
 | Chart data alternative | `Accordion` + `Table` (keyboard reachable, full ISO dates) |
 | Links | `Button component="a"` or `Anchor`; never a raw `<a>` |
 
@@ -80,15 +81,18 @@ hand-drawn. After a UI change run the e2e suite (it writes `e2e/screenshots/*.pn
 
 1. Search Mantine first (`@mantine/core`, `@mantine/charts`); use the component with its
    built-in accessibility (labels, focus trap, `aria-*`).
-2. Never write raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<a>` or
+2. Do not wrap a group of controls in a `Card` with a tiny caption. Give the section a
+   `Title order={2}` heading and separate it with spacing; use `Card` only where a bordered,
+   self-contained surface carries meaning (e.g. a modal-like panel).
+3. Never write raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<a>` or
    `<dialog>` in `src/**/*.tsx`. The only allowed raw graphics are SVG elements.
-3. No new CSS files for components. Use theme values, style props (`p`, `c`, `bg`, `fz`, `h`),
+4. No new CSS files for components. Use theme values, style props (`p`, `c`, `bg`, `fz`, `h`),
    or `styles`/`classNames` on the Mantine component. `globals.css` is for app-wide layout only.
-4. Colors come from the theme (`mass`, `dark`, `red`, `dimmed`); no hard-coded hex in components
+5. Colors come from the theme (`mass`, `dark`, `red`, `dimmed`); no hard-coded hex in components
    (SVG chart props may use `var(--mass-accent)`).
-5. Every interactive element keeps a 44 px minimum target and a visible text label or
+6. Every interactive element keeps a 44 px minimum target and a visible text label or
    `aria-label`.
-6. Keep the existing test contracts: buttons stay `button`s (so `aria-pressed` buttons are used
+7. Keep the existing test contracts: buttons stay `button`s (so `aria-pressed` buttons are used
    instead of radio-based controls), inputs keep their labels, and the entry sheet stays a
    `dialog`.
 
