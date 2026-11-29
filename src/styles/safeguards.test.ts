@@ -14,7 +14,7 @@ describe('responsive/a11y safeguards', () => {
       expect(s).toContain(hex);
     }
     expect(s).toMatch(/max-width:\s*var\(--mass-content-max\)/); // shell capped at 480
-    expect(s).toMatch(/\.chart-wrap svg\s*\{[^}]*width:\s*100%/); // chart fluid
+    expect(s).toMatch(/\.chart-wrap svg\.recharts-surface\s*\{[^}]*width:\s*100%/); // chart fluid
     expect(s).toContain('env(safe-area-inset-bottom)'); // nav/sheet clearance
   });
   test('touch targets, focus, reduced motion', () => {

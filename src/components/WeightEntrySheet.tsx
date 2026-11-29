@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Drawer, Group, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Drawer, FocusTrap, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import {
   displayToGrams,
   gramsToDisplay,
@@ -92,6 +92,8 @@ export default function WeightEntrySheet({
       title={<Title order={2}>{initial ? 'Edit entry' : 'Log weight'}</Title>}
     >
       <Stack gap="sm">
+        {/* Keep focus in the dialog without opening the keyboard over the sheet. */}
+        <FocusTrap.InitialFocus />
         {last && !initial ? (
           <Text size="xs" c="dimmed">
             Last entry: {last.date} — {gramsToDisplay(last.weightGrams, unit).toFixed(1)} {unit}
@@ -108,7 +110,6 @@ export default function WeightEntrySheet({
           value={weight}
           onChange={(e) => setWeight(e.currentTarget.value)}
           placeholder={`e.g. ${unit === 'kg' ? '70.5' : '155.3'}`}
-          data-autofocus
         />
         <TextInput
           label="Date"

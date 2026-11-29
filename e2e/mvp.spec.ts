@@ -96,6 +96,9 @@ test.describe('MVP journeys', () => {
     // edit via row
     await page.getByRole('button', { name: /edit entry 2026-10-20/i }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
+    // the sheet must not autofocus the weight input: on phones that opens the keyboard over it
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('INPUT');
     await page.keyboard.press('Escape'); // dirty? weight prefilled but unchanged → date unchanged → closes? just ensure no crash
     // settings: unit toggle preserves grams
     await page.getByRole('button', { name: /open settings/i }).click();
@@ -143,6 +146,16 @@ test.describe('MVP journeys', () => {
     await expect(page.getByText(/weight trend/i)).toBeVisible();
     await page.getByRole('button', { name: /^7d$/i }).click();
     await expect(page.getByRole('button', { name: /^7d$/i })).toHaveAttribute('aria-pressed', 'true');
+    // axis text is themed (Recharts defaults to #666, which is unreadable here)
+    const axisFills = await page.$$eval('.recharts-wrapper text', (els) =>
+      els.map((e) => getComputedStyle(e).fill),
+    );
+    expect(axisFills).not.toContain('rgb(102, 102, 102)');
+    // tooltip stays compact instead of stretching over the chart
+    await page.locator('.chart-wrap .recharts-wrapper').hover();
+    const tooltip = page.locator('.recharts-tooltip-wrapper');
+    await expect(tooltip).toBeVisible();
+    expect((await tooltip.boundingBox())!.width).toBeLessThan(280);
     // keyboard-accessible alternative to the chart: the data table lists every entry
     await page.getByRole('button', { name: /data table/i }).click();
     await expect(page.getByRole('table')).toContainText(/\d{4}-\d{2}-\d{2}/);

@@ -58,8 +58,17 @@ export default function WeightChart({
         textColor="dimmed"
         unit={` ${unit}`}
         valueFormatter={(v) => v.toFixed(1)}
-        yAxisProps={{ domain: ['auto', 'auto'], width: 56, tickMargin: 4, tick: { fontSize: 10 } }}
-        xAxisProps={{ tickMargin: 8, minTickGap: 24, tick: { fontSize: 10 } }}
+        yAxisProps={{
+          domain: ['auto', 'auto'],
+          width: 56,
+          tickMargin: 4,
+          tick: { fontSize: 10, fill: 'var(--mantine-color-dimmed)' },
+        }}
+        xAxisProps={{
+          tickMargin: 8,
+          minTickGap: 24,
+          tick: { fontSize: 10, fill: 'var(--mantine-color-dimmed)' },
+        }}
       />
       <Accordion variant="default" mt="xs">
         <Accordion.Item value="data">

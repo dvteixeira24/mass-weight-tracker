@@ -28,7 +28,7 @@ body {
   padding-block: 8px calc(24px + env(safe-area-inset-bottom));
 }
 
-.chart-wrap svg {
+.chart-wrap svg.recharts-surface {
   width: 100%;
   height: auto;
   display: block;
