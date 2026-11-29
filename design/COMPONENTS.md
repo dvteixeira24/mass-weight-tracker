@@ -22,11 +22,13 @@ exists, themed to the tokens below.
 | Layer | File | Notes |
 | --- | --- | --- |
 | Raw tokens | `design/tokens.css` | CSS variables (`--mass-*`), also for non-Mantine SVG/custom bits |
+| Runtime variables | `src/styles/tokens.css` | Imported by `globals.css`; same values as `design/tokens.css` |
 | Token values | `design/tokens.json` | Design-tool export; keep in sync with the CSS |
 | Mantine theme | `src/theme.ts` | Colors, radius, fonts, heading sizes, dark-only variables |
 | Global CSS | `src/styles/globals.css` | Layout column, chart SVG sizing, history-row, `sr-only`, motion guard |
 
-`src/theme.ts` and `design/tokens.css` hold the same palette. When a token changes, change both.
+`src/styles/tokens.css`, `src/theme.ts` and `design/tokens.css` hold the same palette. When a token
+changes, change all three plus `design/tokens.json`.
 Mantine is forced to the dark scheme; the app has no light mode.
 
 ## Token -> Mantine mapping
@@ -34,7 +36,7 @@ Mantine is forced to the dark scheme; the app has no light mode.
 | Token | Value | Mantine usage |
 | --- | --- | --- |
 | `--mass-bg` | `#151917` | page background (`body`, AppShell header/footer) |
-| `--mass-surface` | `#1d2420` | `--mantine-color-body` (Card, Paper, Modal, Drawer) |
+| `--mass-surface` | `#1d2420` | `--mantine-color-body` (Drawer, Modal, Paper) |
 | `--mass-surface-raised` | `#252e28` | `--mantine-color-default` (default buttons, hover surfaces) |
 | `--mass-border` | `#343d35` | `--mantine-color-default-border` and `dark.4` |
 | `--mass-foreground` | `#f2f3eb` | `--mantine-color-text` and `dark.0` |
@@ -135,13 +137,16 @@ basics and no external fonts.
 
 - Inputs have real labels (`TextInput` `label`); dialogs use `role="dialog"`/`aria-modal`
   (Mantine defaults) and return focus to the opener.
-- The chart has an accessible data table; `accessibilityLayer` stays on.
+- The chart is paired with an `Accordion` + `Table` of the same values (full ISO dates); never
+  rely on the chart alone.
 - Saves, sync state and errors are announced (`role="status"`/`role="alert"`).
 - Respect prefers-reduced-motion; keep text contrast at least 4.5:1.
 
 ## Scope boundary
 
-- V1: no login, no accounts, no server-side user-data persistence, no health analysis, no BMI, no
-  push reminders, no goal recommendations, no third-party analytics.
-- V2 candidates: authentication, Cloudflare D1 sync, reminder notifications, optional target
-  weight, 7-day smoothing, data import.
+- Shipped: local weight log, period stats and trend chart with data-table alternative, ranged CSV
+  export, optional Google sign-in with D1 sync, installable PWA shell.
+- Not built: reminders, shared/household accounts, sync while the app is closed, 7-day smoothing,
+  BMI or health analysis, goal recommendations, data import.
+- Never: analytics, trackers, external fonts, or sending measurements anywhere without an explicit
+  sign-in.

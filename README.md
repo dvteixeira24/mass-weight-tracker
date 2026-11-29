@@ -38,10 +38,10 @@ Scopes: `openid`, `email`, `profile` only.
 **Install (PWA basics):** the production build is installable — `manifest.webmanifest` (standalone, theme `#151917`, 192/512 + maskable icons), iOS touch icon, and a minimal same-origin service worker (`public/sw.js`) caching the app shell for offline launch. `/api/*` is never cached. Install / Add to Home Screen from the phone browser while online once; the app then opens offline with locally stored entries.
 
 - First visit → pick kg/lb (default kg), optionally enter today's weight, Start tracking. No account required.
-- Overview → latest weight/date with delta vs the previous entry, period total + per-week cards (7D/30D/3M/6M/1Y/All), trend chart with a data-table alternative, edit action for the latest entry.
+- Overview → latest weight/date with delta vs the previous entry, period total + per-week stats (7D/30D/3M/6M/1Y/All), trend chart with a data-table alternative, edit action for the latest entry.
 - `+` → bottom-sheet log form: number + inputMode decimal, unit visible, today default, past allowed, future blocked, finite positive only. Existing date → confirm replace. Edit from History; Delete → destructive confirm. Save → Overview, focus restored.
 - History → reverse-chron monthly groups, signed delta vs preceding chronological entry ("First entry" for earliest), tap to edit.
-- Settings → unit toggle (stored grams never rewritten); From/To date range with a live count and ranged CSV export (`mass-weight-export-<from>_<to>.csv`); Google account & sync card; delete-all (keeps prefs); storage explainer.
+- Settings → unit toggle (stored grams never rewritten); From/To date range with a live count and ranged CSV export (`mass-weight-export-<from>_<to>.csv`); Google account & sync section; delete-all (keeps prefs); storage explainer.
 
 ## Accounts and sync
 
